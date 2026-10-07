@@ -17,7 +17,7 @@ node-gradle = { id = "com.github.node-gradle.node", version = "7.1.0" }
 
 [versions]
 
-gradle = "9.7.1"
+gradle = "9.8.0"
 
 kotlin = "2.4.20"
 ksp = "2.3.12"
