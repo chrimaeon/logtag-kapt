@@ -173,17 +173,16 @@ class PluginShould {
                     add("9.5.0")
                     add("9.6.0")
                     add("9.7.0")
+                    add("9.8.0")
                 }
             }.stream().map { arguments(it) }
 
         @JvmStatic
         fun kotlinVersions(): Stream<Arguments> =
-            buildList {
-                add(MIN_KOTLIN_VERSION)
-                add(MAX_KOTLIN_VERSION)
+            buildSet {
+                add(KOTLIN_VERSIONS.max())
                 if (System.getenv("CI") == null) {
-                    add("2.3.20")
-                    add("2.4.0")
+                    addAll(KOTLIN_VERSIONS)
                 }
             }.stream().map { arguments(it) }
     }

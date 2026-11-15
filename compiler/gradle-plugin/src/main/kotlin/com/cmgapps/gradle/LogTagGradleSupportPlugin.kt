@@ -98,22 +98,23 @@ public class LogTagGradleSupportPlugin
 
                 afterEvaluate {
                     val compilerVersion = compilerVersionProvider.get()
-                    val minSupported = KotlinToolingVersion(BuildConfig.MIN_KOTLIN_VERSION)
-                    val maxSupported = KotlinToolingVersion(BuildConfig.MAX_KOTLIN_VERSION)
+                    val supportedVersions = BuildConfig.KOTLIN_VERSIONS.map { KotlinToolingVersion(it) }
+                    val minSupported = supportedVersions.min()
+                    val maxSupported = supportedVersions.max()
                     val isSupported = compilerVersion in minSupported..maxSupported
 
                     if (!isSupported) {
                         val label: String
                         val details =
-                            "Supported Kotlin versions: ${BuildConfig.MIN_KOTLIN_VERSION} - ${BuildConfig.MAX_KOTLIN_VERSION}"
+                            "Supported Kotlin versions: $minSupported - $maxSupported"
                         val solution: String
                         val problemId: ProblemId
 
                         if (compilerVersion < minSupported) {
                             label =
-                                "LogTag '${BuildConfig.LIBRARY_VERSION}' requires Kotlin ${BuildConfig.MIN_KOTLIN_VERSION} or later, but this build uses '$compilerVersion'"
+                                "LogTag '${BuildConfig.LIBRARY_VERSION}' requires Kotlin $minSupported or later, but this build uses '$compilerVersion'"
                             solution =
-                                "Please upgrade Kotlin to at least '${BuildConfig.MIN_KOTLIN_VERSION}'"
+                                "Please upgrade Kotlin to at least '$minSupported'"
                             problemId =
                                 ProblemId.create(
                                     "kotlin-version-too-old",
@@ -139,7 +140,7 @@ public class LogTagGradleSupportPlugin
                                 .solution(solution)
                         }
 
-                        logger.warn("$label $details\n$solution")
+                        logger.warn("$label $solution\n$details")
                     }
                 }
             }

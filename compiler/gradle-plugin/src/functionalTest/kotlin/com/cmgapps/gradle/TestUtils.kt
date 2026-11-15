@@ -18,6 +18,7 @@ import org.hamcrest.Matchers.not
 import org.hamcrest.TypeSafeDiagnosingMatcher
 import org.hamcrest.io.FileMatchers.anExistingDirectory
 import org.hamcrest.io.FileMatchers.anExistingFile
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import org.junit.jupiter.params.provider.Arguments
 import java.io.File
 import java.nio.charset.Charset
@@ -40,7 +41,12 @@ private val gradleDir = File("gradle")
 fun createBuildRunner(
     fixtureDir: File,
     vararg args: String = arrayOf("clean", "build"),
-    kotlinVersion: String = MAX_KOTLIN_VERSION,
+    kotlinVersion: String =
+        KOTLIN_VERSIONS
+            .map { KotlinToolingVersion(it) }
+            .sorted()
+            .last { it.maturity == KotlinToolingVersion.Maturity.STABLE }
+            .toString(),
 ): GradleRunner {
     fixtureDir.resolve(gradleDir).apply {
         if (!exists()) mkdir()

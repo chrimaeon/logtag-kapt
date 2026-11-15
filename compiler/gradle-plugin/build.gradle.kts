@@ -6,11 +6,13 @@
 
 @file:Suppress("UnstableApiUsage")
 
+import org.gradle.plugin.compatibility.compatibility
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 
 plugins {
     alias(libs.plugins.gradle.plugin)
@@ -56,6 +58,10 @@ tasks.withType<KotlinCompile>().configureEach {
     }
 }
 
+tasks.withType<ValidatePlugins>().configureEach {
+    enableStricterValidation = true
+}
+
 testing {
     suites {
         val test =
@@ -85,6 +91,7 @@ testing {
             register<JvmTestSuite>("functionalTest") {
                 useJUnitJupiter()
                 dependencies {
+                    implementation(libs.kotlin.gradle.plugin)
                     implementation(platform(libs.junit.bom))
                     implementation(libs.junit.jupiter) {
                         exclude(group = "org.hamcrest")
@@ -134,8 +141,18 @@ kover {
 
 buildConfig {
     packageName.set("com.cmgapps.gradle")
-    buildConfigField("MIN_KOTLIN_VERSION", "2.3.0")
-    buildConfigField("MAX_KOTLIN_VERSION", libs.versions.kotlin)
+
+    val versions =
+        project.isolated.projectDirectory
+            .file("kotlin-versions.txt")
+            .asFile
+            .readLines()
+            .filterNot { it.isBlank() || it.startsWith('#') }
+            .map { KotlinToolingVersion(it) }
+            .sorted()
+
+    buildConfigField("List<String>", "KOTLIN_VERSIONS", """listOf(${versions.joinToString { "\"$it\"" }})""")
+
     buildConfigField("LIBRARY_VERSION", project.version.toString())
 
     buildConfigField("KOTLIN_PLUGIN_ID", rootProject.group.toString())
@@ -173,10 +190,10 @@ buildConfig {
             packageName = "com.cmgapps.gradle"
             topLevelConstants = true
         }
+
+        buildConfigField("List<String>", "KOTLIN_VERSIONS", """listOf(${versions.joinToString { "\"$it\"" }})""")
         buildConfigField("MINIMUM_GRADLE_VERSION", minimumGradleVersion)
         buildConfigField("LIBRARY_VERSION", project.version.toString())
-        buildConfigField("MIN_KOTLIN_VERSION", "2.3.0")
-        buildConfigField("MAX_KOTLIN_VERSION", libs.versions.kotlin)
     }
 }
 
@@ -189,6 +206,12 @@ gradlePlugin {
             tags =
                 setOf("Kotlin Compiler Plugin", "compiler", "log-tag", "logging", "tagging")
             implementationClass = "com.cmgapps.gradle.LogTagGradleSupportPlugin"
+
+            compatibility {
+                features {
+                    configurationCache = true
+                }
+            }
         }
     }
 

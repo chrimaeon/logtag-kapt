@@ -16,7 +16,7 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(8)
+    jvmToolchain(17)
 
     explicitApi()
     applyDefaultHierarchyTemplate()
@@ -53,7 +53,6 @@ private fun KotlinMultiplatformExtension.nativePlatforms() {
     linuxX64()
     linuxArm64()
     watchosSimulatorArm64()
-    watchosArm32()
     watchosArm64()
     tvosSimulatorArm64()
     tvosArm64()
