@@ -6,6 +6,8 @@
 
 ### Changed
 
+- Added Kotlin 2.5.0 support
+
 ### Deprecated
 
 ### Removed

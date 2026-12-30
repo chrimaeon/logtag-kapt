@@ -20,10 +20,10 @@ import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrConst
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
 import org.jetbrains.kotlin.ir.util.hasEqualFqName
 import org.jetbrains.kotlin.ir.util.parentAsClass
-import org.jetbrains.kotlin.ir.util.toIrConst
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.name.Name
 
@@ -68,10 +68,11 @@ class LogTagIrGenerator(
                 ?.owner
         val tag = activeTags.lastOrNull()
         if (tag != null && property?.isGeneratedLogTag() == true) {
-            return tag.toIrConst(
-                context.irBuiltIns.stringType,
-                expression.startOffset,
-                expression.endOffset,
+            return IrConstImpl.string(
+                startOffset = expression.startOffset,
+                endOffset = expression.endOffset,
+                type = context.irBuiltIns.stringType,
+                value = tag,
             )
         }
         return super.visitCall(expression)
