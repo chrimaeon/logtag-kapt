@@ -39,6 +39,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import java.nio.file.Path
@@ -53,17 +54,19 @@ class LogTagGradleSupportPluginShould {
 
     @BeforeEach
     fun setUp() {
-        problemsReporter = mock()
-        problems =
-            mock {
-                on { reporter } doReturn problemsReporter
-            }
-
         project =
             ProjectBuilder
                 .builder()
                 .withProjectDir(testProjectDir.toFile())
                 .build()
+
+        val problemGroups = (project as ProjectInternal).services.get(Problems::class.java).groups
+        problemsReporter = mock()
+        problems =
+            mock {
+                on { reporter } doReturn problemsReporter
+                on { groups } doReturn problemGroups
+            }
     }
 
     @Test
@@ -194,7 +197,14 @@ class LogTagGradleSupportPluginShould {
         (project as ProjectInternal).evaluate()
 
         assertThat(project.extensions.findByType(LogTagExtension::class.java), notNullValue())
-        verify(problemsReporter).report(any(), any())
+        verify(problemsReporter).report(
+            eq(
+                problems.groups.compilation.kotlin
+                    .group("LogTag Problems")
+                    .problemId("Kotlin version is too old for LogTag"),
+            ),
+            any(),
+        )
     }
 
     @OptIn(ExperimentalBuildToolsApi::class, ExperimentalKotlinGradlePluginApi::class)
@@ -207,7 +217,14 @@ class LogTagGradleSupportPluginShould {
         (project as ProjectInternal).evaluate()
 
         assertThat(project.extensions.findByType(LogTagExtension::class.java), notNullValue())
-        verify(problemsReporter).report(any(), any())
+        verify(problemsReporter).report(
+            eq(
+                problems.groups.compilation.kotlin
+                    .group("LogTag Problems")
+                    .problemId("Kotlin version is unrecognized by LogTag"),
+            ),
+            any(),
+        )
     }
 
     @Test

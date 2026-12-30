@@ -13,6 +13,7 @@ import org.gradle.api.problems.ProblemGroup
 import org.gradle.api.problems.ProblemId
 import org.gradle.api.problems.Problems
 import org.gradle.api.provider.Provider
+import org.gradle.util.GradleVersion
 import org.jetbrains.annotations.VisibleForTesting
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -41,9 +42,20 @@ internal val ANDROID_IDS =
 public class LogTagGradleSupportPlugin
     @Inject
     constructor(
-        problems: Problems,
+        private val problems: Problems,
     ) : KotlinCompilerPluginSupportPlugin {
-        private val reporter = problems.reporter
+        @Suppress("DEPRECATION")
+        private fun kotlinProblemId(
+            legacyName: String,
+            description: String,
+        ): ProblemId =
+            if (GradleVersion.current() >= GradleVersion.version("9.9.0")) {
+                problems.groups.compilation.kotlin
+                    .group("LogTag Problems")
+                    .problemId(description)
+            } else {
+                ProblemId.create(legacyName, description, ProblemGroup.create("logtag-group", "LogTag Problems"))
+            }
 
         @OptIn(ExperimentalBuildToolsApi::class, ExperimentalKotlinGradlePluginApi::class)
         override fun apply(target: Project) {
@@ -116,24 +128,22 @@ public class LogTagGradleSupportPlugin
                             solution =
                                 "Please upgrade Kotlin to at least '$minSupported'"
                             problemId =
-                                ProblemId.create(
+                                kotlinProblemId(
                                     "kotlin-version-too-old",
                                     "Kotlin version is too old for LogTag",
-                                    PROBLEM_GROUP,
                                 )
                         } else {
                             label = "This build uses unrecognized Kotlin version '$compilerVersion'"
                             solution =
                                 "If you have any issues, please upgrade LogTag (if applicable) or use a supported Kotlin version."
                             problemId =
-                                ProblemId.create(
+                                kotlinProblemId(
                                     "kotlin-version-unrecognized",
                                     "Kotlin version is unrecognized by LogTag",
-                                    PROBLEM_GROUP,
                                 )
                         }
 
-                        reporter.report(problemId) { spec ->
+                        problems.reporter.report(problemId) { spec ->
                             spec
                                 .contextualLabel(label)
                                 .details(details)
@@ -178,8 +188,4 @@ public class LogTagGradleSupportPlugin
                 artifactId = BuildConfig.KOTLIN_PLUGIN_NAME,
                 version = BuildConfig.LIBRARY_VERSION,
             )
-
-        private companion object {
-            val PROBLEM_GROUP: ProblemGroup = ProblemGroup.create("logtag-group", "LogTag Problems")
-        }
     }
