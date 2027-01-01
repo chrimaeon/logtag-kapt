@@ -140,7 +140,7 @@ kover {
 }
 
 buildConfig {
-    packageName.set("com.cmgapps.gradle")
+    packageName.set("com.cmgapps.gradle.logtag")
 
     val versions =
         project.isolated.projectDirectory

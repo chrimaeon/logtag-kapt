@@ -11,6 +11,7 @@ package com.cmgapps.gradle
 import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
 import com.android.build.api.dsl.TestExtension
+import com.cmgapps.gradle.logtag.BuildConfig
 import org.gradle.api.Project
 import org.gradle.api.internal.project.ProjectInternal
 import org.gradle.api.problems.ProblemReporter
