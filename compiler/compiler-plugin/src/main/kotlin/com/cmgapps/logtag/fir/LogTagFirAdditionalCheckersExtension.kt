@@ -9,7 +9,6 @@ package com.cmgapps.logtag.fir
 import com.cmgapps.logtag.LOG_TAG_ANNOTATION_CLASS_ID
 import com.cmgapps.logtag.LogTagPluginKey
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
-import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -56,7 +55,7 @@ internal class LogTagFirAdditionalCheckersExtension(
             }
 
             expression.source?.let { source ->
-                reporter.reportOn(source, LogTagDiagnostics.LOG_TAG_OUTSIDE_ANNOTATED_SCOPE, context)
+                LogTagDiagnostics.reportOutsideScope(reporter, source, context)
             }
         }
 

@@ -157,7 +157,23 @@ class PluginShould {
         )
     }
 
+    @ParameterizedTest
+    @MethodSource("diagnosticVersions")
+    fun `report log tag outside annotated scope`(kotlinVersion: String) {
+        val result =
+            createBuildRunner(
+                File(fixturesDir, "outside-annotated-scope"),
+                "compileKotlin",
+                kotlinVersion = kotlinVersion,
+            ).buildAndFail()
+
+        assertThat(result.output, containsString("LOG_TAG may only be used within a declaration annotated with @LogTag"))
+    }
+
     companion object {
+        @JvmStatic
+        fun diagnosticVersions() = listOf("2.5.0", "2.5.20-Beta1")
+
         @JvmStatic
         fun versions() = gradleVersions().cartesianProduct(kotlinVersions())
 
