@@ -162,6 +162,8 @@ dependencies {
 
     implementation(libs.metro.compiler.compat)
 
+    testImplementation(libs.hamcrest)
+
     // kotlin-compiler-internal-test-framework is compiled against JUnit >= 5.12
     // (JUnit5Assertions calls AssertionsKt.fail_nonNullableLambda), while
     // kotlin-test-junit5 only brings in 5.10.x transitively.
